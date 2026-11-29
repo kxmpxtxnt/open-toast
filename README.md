@@ -18,7 +18,7 @@ repositories {
 }
 
 dependencies {
-    implementation("fyi.pauli.opentoast:open-toast-api:1.1.6")
+    implementation("fyi.pauli.opentoast:open-toast-api:1.3.0")
 }
 ```
 
