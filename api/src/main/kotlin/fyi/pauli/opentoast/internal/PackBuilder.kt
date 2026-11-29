@@ -22,9 +22,9 @@ internal class PackBuilder(private val vanilla: VanillaAssets) {
     }
 
     fun build(): ByteArray {
-
         ToastLayout.fontShifts.forEach(::addShiftedFont)
         ToastStyle.entries.forEach(::addBackgrounds)
+        addBodyFont()
 
         return archive.toBytes()
     }
@@ -153,6 +153,45 @@ internal class PackBuilder(private val vanilla: VanillaAssets) {
         return provider
     }
 
+    private fun addBodyFont() {
+        // the client rejects fonts whose ascent is above their height
+        val ascent = BACKGROUND_ASCENT - PlayerBody.TOP
+        val height = (PlayerBody.HEIGHT * PlayerBody.SCALE).toInt()
+        check(height.toFloat() == PlayerBody.HEIGHT * PlayerBody.SCALE) { "PlayerBody.SCALE must be a multiple of 1/${PlayerBody.HEIGHT}" }
+        check(ascent <= height) { "PlayerBody.TOP must be at least ${BACKGROUND_ASCENT - height} for a height of $height" }
+        val texture = BufferedImage(PlayerBody.HEIGHT, PlayerBody.HEIGHT, BufferedImage.TYPE_INT_ARGB)
+        val rows = StringBuilder()
+        for (row in 0 until PlayerBody.HEIGHT) {
+            texture.setRGB(row, row, WHITE)
+            rows.append(PlayerBody.FIRST_ROW + row)
+        }
+        archive["$TEXTURES/body.png"] = png(texture)
+
+        val chars = JsonArray()
+        chars.add(rows.toString())
+
+        val bitmap = JsonObject()
+        bitmap.addProperty("type", "bitmap")
+        bitmap.addProperty("file", "$NAMESPACE:font/body.png")
+        bitmap.addProperty("height", height)
+        bitmap.addProperty("ascent", ascent)
+        bitmap.add("chars", chars)
+
+        val advances = JsonObject()
+        for ((char, advance) in PlayerBody.advances) {
+            advances.addProperty(char.toString(), advance)
+        }
+
+        val space = JsonObject()
+        space.addProperty("type", "space")
+        space.add("advances", advances)
+
+        val providers = JsonArray()
+        providers.add(bitmap)
+        providers.add(space)
+        archive["$FONTS/body.json"] = font(providers)
+    }
+
     private fun font(providers: JsonArray): ByteArray {
         val font = JsonObject()
         font.add("providers", providers)
@@ -186,5 +225,6 @@ internal class PackBuilder(private val vanilla: VanillaAssets) {
         const val DEFAULT_BORDER = 4
         const val BACKGROUND_ASCENT = 25
         const val OPAQUE = 0xFF000000.toInt()
+        const val WHITE = 0xFFFFFFFF.toInt()
     }
 }

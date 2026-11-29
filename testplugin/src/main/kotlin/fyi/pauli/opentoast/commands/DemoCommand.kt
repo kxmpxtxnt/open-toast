@@ -11,6 +11,7 @@ import com.mojang.brigadier.Command
 import com.mojang.brigadier.tree.LiteralCommandNode
 import fyi.pauli.opentoast.ToastFrame
 import fyi.pauli.opentoast.TutorialIcon
+import fyi.pauli.opentoast.bodyToast
 import fyi.pauli.opentoast.recipeToast
 import fyi.pauli.opentoast.systemToast
 import fyi.pauli.opentoast.toast
@@ -34,6 +35,7 @@ object DemoCommand {
 
     private val TOASTS: Map<String, (Player) -> Unit> = mapOf(
         "friend" to ::friend,
+        "body" to ::body,
         "party" to ::party,
         "clan" to ::clan,
         "language" to ::language,
@@ -82,6 +84,10 @@ object DemoCommand {
             player.playerProfile,
             mini("<aqua>Head toast<newline><white>flat player face"),
         )
+        player.bodyToast(
+            player.playerProfile,
+            mini("<aqua>Body toast<newline><white>whole skin, shows up later"),
+        )
         player.systemToast(
             mini("<yellow>System toast<newline><white>grows with the text"),
         )
@@ -99,6 +105,13 @@ object DemoCommand {
         player.toast(
             player.playerProfile,
             mini("<aqua>${player.name}</aqua> sent you a <green>friend request"),
+        )
+    }
+
+    private fun body(player: Player) {
+        player.bodyToast(
+            player.playerProfile,
+            mini("<aqua>Welcome back,<newline><white>${player.name}!"),
         )
     }
 

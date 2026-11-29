@@ -21,6 +21,11 @@ fun Player.toast(head: PlayerProfile, text: Component, frame: ToastFrame = Toast
 }
 
 @JvmSynthetic
+fun Player.bodyToast(profile: PlayerProfile, text: Component, frame: ToastFrame = ToastFrame.TASK) {
+    Toast.body(profile, text, frame).thenAccept { toast -> toast.show(this) }
+}
+
+@JvmSynthetic
 fun Player.systemToast(text: Component) {
     Toast.system(text).show(this)
 }
@@ -28,6 +33,7 @@ fun Player.systemToast(text: Component) {
 @JvmSynthetic
 fun Player.recipeToast(icon: ItemStack, text: Component) {
     Toast.recipe(icon, text).show(this)
+
 }
 
 @JvmSynthetic

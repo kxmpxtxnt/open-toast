@@ -5,12 +5,15 @@ plugins {
     alias(libs.plugins.paper.run)
 }
 
+repositories {
+    mavenLocal()
+}
 
 dependencies {
     paperweight.paperDevBundle(libs.versions.paper.get())
     paperLibrary(kotlin("stdlib"))
 
-    paperLibrary(libs.open.toast.api)
+    implementation(libs.open.toast.api)
 }
 
 kotlin {
@@ -30,6 +33,13 @@ paper {
 }
 
 tasks {
+    jar {
+        from(configurations.runtimeClasspath.map { classpath ->
+            classpath.filter { file -> file.name.startsWith("open-toast-api") }.map(::zipTree)
+        })
+        duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    }
+
     generatePaperPluginDescription {
         useDefaultCentralProxy()
     }

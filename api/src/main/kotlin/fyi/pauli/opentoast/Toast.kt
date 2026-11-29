@@ -6,8 +6,10 @@
 package fyi.pauli.opentoast
 
 import com.destroystokyo.paper.profile.PlayerProfile
+import com.mojang.authlib.minecraft.client.MinecraftClient
 import fyi.pauli.opentoast.internal.ToastStyle
 import fyi.pauli.opentoast.internal.NAMESPACE
+import fyi.pauli.opentoast.internal.PlayerBody
 import fyi.pauli.opentoast.internal.ToastLayout
 import fyi.pauli.opentoast.internal.ToastSender
 import io.papermc.paper.datacomponent.DataComponentTypes
@@ -18,6 +20,8 @@ import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer
 import org.bukkit.Material
 import org.bukkit.entity.Player
 import org.bukkit.inventory.ItemStack
+import java.util.concurrent.CompletableFuture
+import java.util.logging.Level
 import java.util.logging.Logger
 
 private val LOGGER = Logger.getLogger(NAMESPACE)
@@ -49,6 +53,20 @@ sealed class Toast {
             val head = ItemStack.of(Material.PLAYER_HEAD)
             head.setData(DataComponentTypes.PROFILE, ResolvableProfile.resolvableProfile(profile))
             return AdvancementToast(head, text, frame)
+        }
+
+        @JvmStatic
+        @JvmOverloads
+        fun body(profile: PlayerProfile, text: Component, frame: ToastFrame = ToastFrame.TASK): CompletableFuture<Toast> {
+            return PlayerBody.load(profile)
+                .thenApply { body ->
+                    val title = ToastLayout.advancement(text, body)
+                    if (title == null) head(profile, text, frame) else BodyToast(title, frame)
+                }
+                .exceptionally { error ->
+                    LOGGER.log(Level.WARNING, "Could not load the skin of ${profile.name}, showing the head instead.", error)
+                    head(profile, text, frame)
+                }
         }
 
         @JvmStatic
@@ -90,6 +108,12 @@ private class AdvancementToast(
     }
 }
 
+private class BodyToast(private val title: Component, private val frame: ToastFrame) : Toast() {
+    override fun show(player: Player) {
+        ToastSender.send(player, invisibleIcon(), title, frame)
+    }
+}
+
 private class StyledToast(
     private val toastStyle: ToastStyle,
     private val icon: ItemStack?,
@@ -111,14 +135,12 @@ private class StyledToast(
 
         ToastSender.send(player, icon ?: invisibleIcon(), title, ToastFrame.TASK)
     }
+}
 
-    private fun invisibleIcon(): ItemStack {
-        val item = ItemStack.of(Material.PAPER)
-        item.setData(DataComponentTypes.ITEM_MODEL, NO_ICON)
-        return item
-    }
+private val NO_ICON = Key.key(NAMESPACE, "empty")
 
-    private companion object {
-        val NO_ICON = Key.key(NAMESPACE, "empty")
-    }
+private fun invisibleIcon(): ItemStack {
+    val item = ItemStack.of(Material.PAPER)
+    item.setData(DataComponentTypes.ITEM_MODEL, NO_ICON)
+    return item
 }

@@ -34,6 +34,7 @@ player.sendResourcePacks(pack.requestBuilder(URI("https://example.com/pack.zip")
 
 player.toast(ItemStack.of(Material.DIAMOND), Component.text("Hello!"))
 player.toast(player.playerProfile, Component.text("New friend request"))
+player.bodyToast(player.playerProfile, Component.text("Welcome back!")) // downloads the skin, shows later
 player.systemToast(Component.text("Server restart in 5 minutes"))
 player.recipeToast(ItemStack.of(Material.CAKE), Component.text("Party perk unlocked"))
 player.tutorialToast(TutorialIcon.MOUSE, Component.text("Look around"))
@@ -47,6 +48,7 @@ player.sendResourcePacks(pack.requestBuilder(URI.create("https://example.com/pac
 
 Toast.advancement(ItemStack.of(Material.DIAMOND), Component.text("Hello!")).show(player);
 Toast.head(player.getPlayerProfile(), Component.text("New friend request")).show(player);
+Toast.body(player.getPlayerProfile(), Component.text("Welcome back!")).thenAccept(toast -> toast.show(player));
 Toast.system(Component.text("Server restart in 5 minutes")).show(player);
 Toast.recipe(ItemStack.of(Material.CAKE), Component.text("Party perk unlocked")).show(player);
 Toast.tutorial(TutorialIcon.MOUSE, Component.text("Look around")).show(player);
