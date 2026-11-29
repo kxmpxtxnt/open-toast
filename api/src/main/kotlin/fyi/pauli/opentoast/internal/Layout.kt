@@ -176,7 +176,7 @@ internal object ToastLayout {
             return (advancement + looks).distinct().filter { shift -> shift != 0 }
         }
 
-    fun advancement(title: Component): Component? {
+    fun advancement(title: Component, body: Component? = null): Component? {
         val text = ToastText.of(title, Style.empty(), MAX_LINE_WIDTH) ?: return null
         val layout = ADVANCEMENT_LINE_SHIFTS[text.lines.size] ?: return null
         val shifts = text.adjustShiftsForSprites(layout) ?: return null
@@ -184,6 +184,12 @@ internal object ToastLayout {
         return Component.text { builder ->
             builder.append(layoutText(COVER + rewind(COVER_ADVANCE)))
             appendLines(builder, text, shifts)
+
+            if (body != null) {
+                val textEnd = TITLE_X + text.lines.last().width
+                builder.append(layoutText(rewind(textEnd - PlayerBody.X)))
+                builder.append(body)
+            }
         }
     }
 
